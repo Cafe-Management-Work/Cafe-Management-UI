@@ -15,4 +15,6 @@ export class GlobalConstants {
 
   // Variable
   public static error: string = "error";
+
+  public static otpRegex: string = "^[0-9]{6}$";
 }

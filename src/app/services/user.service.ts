@@ -43,4 +43,12 @@ export class UserService {
   updateUser(statusUpdateRequest: StatusUpdateRequest) {
     return this.http.post(`${this.url}/user/update`, statusUpdateRequest, { responseType: 'text' });
   }
+
+  sendOtp(email: string) {
+    return this.http.post(`${this.url}/user/sendOtp?email=${email}`, {}, { responseType: 'text' });
+  }
+
+  verifyOtp(email: string, otp: string) {
+    return this.http.post(`${this.url}/user/verifyOtp?email=${email}&otp=${otp}`, {}, { responseType: 'text' });
+  }
 }
