@@ -13,7 +13,7 @@ import { GlobalConstants } from 'src/app/shared/global-constants';
 })
 export class ManageUserComponent implements OnInit {
 
-  displayedColumns: string[] = ['name', 'email', 'contactNumber', 'status'];
+  displayedColumns: string[] = ['name', 'email', 'contactNumber', 'status','delete'];
   dataSource: any;
   responseMessage: any;
 
@@ -46,6 +46,23 @@ export class ManageUserComponent implements OnInit {
   applyFilter(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  deleteUser(id: any){
+    this.userService.deleteUser(id).subscribe((response: any) =>{
+      this.ngxService.stop();
+      this.responseMessage = response;
+      this.snackBarService.opensnackbar(this.responseMessage, "success");
+      this.tableData();
+       },(error: any)=>{
+        this.ngxService.stop();
+      console.log(error);
+      if (error.error?.message) {
+        this.responseMessage = error.error?.message;
+      } else {
+        this.responseMessage = GlobalConstants.genericError;
+      }
+      this.snackBarService.opensnackbar(this.responseMessage, GlobalConstants.error);})
   }
 
   onChange(status: any, id: any) {

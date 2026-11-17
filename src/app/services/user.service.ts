@@ -15,6 +15,11 @@ export class UserService {
 
   constructor(private http: HttpClient) { }
 
+
+  deleteUser(id: number) {
+    return this.http.post(`${this.url}/user/delete/${id}`, {}, { responseType: 'text' });
+  }
+
   // user.service.ts
   signup(user: UserRequest) {
     return this.http.post(`${this.url}/user/signup`, user, { responseType: 'text' });
