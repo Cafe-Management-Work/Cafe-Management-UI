@@ -60,28 +60,62 @@ export class SignupComponent implements OnInit {
     });
   }
 
-  verifyOtp() {
+ verifyOtp() {
     const otp = this.signupForm.controls['otp'].value;
+    const email = this.signupForm.controls['email'].value;
 
     if (!otp || otp.length !== 6) {
       this.snackbarService.opensnackbar("Please enter a valid 6-digit OTP", GlobalConstants.error);
       return;
     }
 
-    // Unlock the rest of the form locally without calling a separate backend verify API
-    this.isOtpVerified = true;
+    this.ngxService.start();
+    this.userService.verifyOtp(email, otp).subscribe((response: any) => {
+      console.log("OTP verification response:", response);
+      this.ngxService.stop();
 
-    // Enable validators for the remaining fields
-    this.signupForm.controls['contactNumber'].setValidators([Validators.required, Validators.pattern(GlobalConstants.contactNumberRegex)]);
-    this.signupForm.controls['password'].setValidators([Validators.required, Validators.minLength(6)]);
-    this.signupForm.controls['confirmPassword'].setValidators([Validators.required]);
-    
-    this.signupForm.controls['contactNumber'].updateValueAndValidity();
-    this.signupForm.controls['password'].updateValueAndValidity();
-    this.signupForm.controls['confirmPassword'].updateValueAndValidity();
+      const msg = typeof response === 'string' ? response : response?.message;
 
-    this.snackbarService.opensnackbar("OTP verified! Please complete your details.", "success");
+      if (msg === "OTP verified successfully.") {
+        this.isOtpVerified = true;
+        this.signupForm.controls['contactNumber'].setValidators([
+          Validators.required,
+          Validators.pattern(GlobalConstants.contactNumberRegex)
+        ]);
+        this.signupForm.controls['password'].setValidators([
+          Validators.required,
+          Validators.minLength(6)
+        ]);
+        this.signupForm.controls['confirmPassword'].setValidators([Validators.required]);
+
+        this.signupForm.controls['contactNumber'].updateValueAndValidity();
+        this.signupForm.controls['password'].updateValueAndValidity();
+        this.signupForm.controls['confirmPassword'].updateValueAndValidity();
+
+        this.snackbarService.opensnackbar("OTP verified! Please complete your details.", "success");
+      } else {
+        this.snackbarService.opensnackbar(msg || "OTP verification failed.", GlobalConstants.error);
+      }
+    }, (error) => {
+      this.ngxService.stop();
+      if (typeof error.error === 'string') {
+        try {
+          const parsed = JSON.parse(error.error);
+          this.responseMessage = parsed.message || error.error;
+        } catch {
+          this.responseMessage = error.error;
+        }
+      } else {
+        this.responseMessage = error.error?.message || GlobalConstants.genericError;
+      }
+      this.snackbarService.opensnackbar(this.responseMessage, GlobalConstants.error);
+    });
   }
+
+  // Unlock the rest of the form locally without calling a separate backend verify API
+
+  // Enable validators for the remaining fields
+
 
   validateSubmit() {
     if (this.signupForm.controls['password'].value != this.signupForm.controls['confirmPassword'].value) {

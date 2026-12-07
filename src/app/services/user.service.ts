@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { StatusUpdateRequest, UserRequest } from '../models/user-request';
@@ -53,7 +53,14 @@ export class UserService {
     return this.http.post(`${this.url}/user/sendOtp?email=${email}`, {}, { responseType: 'text' });
   }
 
-  verifyOtp(email: string, otp: string) {
-    return this.http.post(`${this.url}/user/verifyOtp?email=${email}&otp=${otp}`, {}, { responseType: 'text' });
-  }
+ verifyOtp(email: string, otp: string) {
+  const params = new HttpParams()
+    .set('email', email)
+    .set('otp', otp);
+
+  return this.http.post(this.url + '/user/verifyOtp', null, {
+    params: params,
+    responseType: 'text'
+  });
+}
 }
